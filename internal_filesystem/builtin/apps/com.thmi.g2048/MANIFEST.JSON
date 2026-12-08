@@ -1,0 +1,1 @@
+{"name": "2048", "publisher": "T-HMI", "short_description": "Swipe to slide and merge tiles.", "long_description": "Swipe to slide and merge tiles.", "fullname": "com.thmi.g2048", "version": "0.1.0", "category": "game", "activities": [{"entrypoint": "g2048.py", "classname": "G2048", "intent_filters": [{"action": "main", "category": "launcher"}]}]}

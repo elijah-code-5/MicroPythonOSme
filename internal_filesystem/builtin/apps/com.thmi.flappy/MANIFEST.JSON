@@ -1,0 +1,1 @@
+{"name": "Flappy", "publisher": "T-HMI", "short_description": "Tap to flap through the pipes.", "long_description": "Tap to flap through the pipes.", "fullname": "com.thmi.flappy", "version": "0.1.0", "category": "game", "activities": [{"entrypoint": "flappy.py", "classname": "Flappy", "intent_filters": [{"action": "main", "category": "launcher"}]}]}

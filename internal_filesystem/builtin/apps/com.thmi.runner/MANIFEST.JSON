@@ -1,0 +1,1 @@
+{"name":"Runner","publisher":"T-HMI","short_description":"Tap to jump runner","long_description":"Auto-running platformer. Tap to jump (hold for higher), collect coins, avoid blocks and gaps.","fullname":"com.thmi.runner","version":"0.1.0","category":"game","activities":[{"entrypoint":"runner.py","classname":"Runner","intent_filters":[{"action":"main","category":"launcher"}]}]}

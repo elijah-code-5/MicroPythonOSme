@@ -1,0 +1,1 @@
+{"name":"Snake","publisher":"T-HMI","short_description":"Swipe snake","long_description":"Swipe to steer the snake, eat food, avoid walls and yourself.","fullname":"com.thmi.snake","version":"0.1.0","category":"game","activities":[{"entrypoint":"snake.py","classname":"Snake","intent_filters":[{"action":"main","category":"launcher"}]}]}

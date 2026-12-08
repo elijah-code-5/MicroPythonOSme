@@ -1,0 +1,1 @@
+{"name":"Videos","publisher":"T-HMI","short_description":"Play converted videos from the SD card","long_description":"Plays .tv files made by the T-HMI Video Converter. Tap the video to stop.","fullname":"com.thmi.videos","version":"0.1.0","category":"media","activities":[{"entrypoint":"videos.py","classname":"Videos","intent_filters":[{"action":"main","category":"launcher"}]}]}

@@ -1,0 +1,98 @@
+name: T-HMI build (OS with games, installer, converter)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: thmi
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  os:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      MPOS_CCACHE: 1
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_COMPILERCHECK: content
+      CCACHE_NOHASHDIR: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libffi-dev pkg-config cmake ninja-build ccache libusb-1.0-0-dev
+      - uses: actions/cache@v4
+        with:
+          path: ~/.espressif
+          key: thmi-esp-idf-tools-${{ runner.os }}
+      - uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: thmi-ccache-${{ github.sha }}
+          restore-keys: thmi-ccache-
+      - name: Build OS for esp32s3
+        run: |
+          echo "/usr/lib/ccache" >> "$GITHUB_PATH"
+          export PATH="/usr/lib/ccache:$PATH"
+          ./scripts/build_mpos.sh esp32s3
+          cp lvgl_micropython/build/lvgl_micropy_ESP32_GENERIC_S3-SPIRAM_OCT-16.bin thmi-os.bin
+          ls -l thmi-os.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thmi-os
+          path: thmi-os.bin
+          retention-days: 7
+
+  package:
+    needs: os
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { name: thmi-os }
+      - name: Build site and AppImages
+        run: |
+          sudo apt-get update && sudo apt-get install -y python3-tk libfuse2 || true
+          pip install pyinstaller esptool==4.8.1 pyserial imageio-ffmpeg
+          mkdir site && cp thmi/web/* site/ && cp thmi-os.bin site/
+          curl -L -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+
+          mkapp() { # name exe title
+            mkdir -p "AppDir-$1/usr/bin"
+            cp "dist/$1" "AppDir-$1/usr/bin/"
+            printf '#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "$HERE/usr/bin/%s" "$@"\n' "$1" > "AppDir-$1/AppRun"
+            chmod +x "AppDir-$1/AppRun"
+            printf '[Desktop Entry]\nType=Application\nName=%s\nExec=%s\nIcon=%s\nCategories=Utility;\nTerminal=false\n' "$3" "$1" "$1" > "AppDir-$1/$1.desktop"
+            cp thmi/icon.png "AppDir-$1/$1.png"
+            ARCH=x86_64 ./appimagetool --appimage-extract-and-run "AppDir-$1" "site/$2"
+          }
+
+          pyinstaller --onefile --name thmi-installer --add-data "thmi-os.bin:." --collect-all esptool thmi/flasher.py
+          mkapp thmi-installer T-HMI-Installer.AppImage "T-HMI Installer"
+          pyinstaller --onefile --name thmi-converter --collect-all imageio_ffmpeg thmi/converter.py
+          mkapp thmi-converter T-HMI-Video-Converter.AppImage "T-HMI Video Converter"
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

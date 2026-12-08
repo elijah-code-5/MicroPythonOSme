@@ -1,0 +1,1 @@
+{"name":"Pinball","publisher":"T-HMI","short_description":"Touch pinball","long_description":"Touch the left or right half of the screen to flip. Three balls, saved best score.","fullname":"com.thmi.pinball","version":"0.1.0","category":"game","activities":[{"entrypoint":"pinball.py","classname":"Pinball","intent_filters":[{"action":"main","category":"launcher"}]}]}
